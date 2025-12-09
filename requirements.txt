@@ -1,0 +1,7 @@
+fastmcp
+sqlalchemy[asyncio]
+aiosqlite
+python-dotenv
+pydantic
+typing-extensions
+loguru
