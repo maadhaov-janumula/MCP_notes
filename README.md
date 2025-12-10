@@ -49,10 +49,16 @@ Ownership: every tool filters by `sub` → local `owner_user_id`. Accessing anot
    - Copy `.env.example` to `.env` and fill in values.
    - Key vars:
      - `FASTMCP_SERVER_AUTH=fastmcp.server.auth.providers.workos.AuthKitProvider`
-     - `FASTMCP_SERVER_AUTH_AUTHKITPROVIDER_AUTHKIT_DOMAIN`
-     - `FASTMCP_SERVER_AUTH_AUTHKITPROVIDER_BASE_URL`
-     - `FASTMCP_SERVER_AUTH_AUTHKITPROVIDER_REQUIRED_SCOPES`
-     - `DATABASE_URL`
+- `FASTMCP_SERVER_AUTH_AUTHKITPROVIDER_AUTHKIT_DOMAIN`
+- `FASTMCP_SERVER_AUTH_AUTHKITPROVIDER_BASE_URL`
+- `FASTMCP_SERVER_AUTH_AUTHKITPROVIDER_REQUIRED_SCOPES`
+- `DATABASE_URL`
+- `WORKOS_API_KEY` (for RBAC hydration via WorkOS User Management/RBAC APIs)
+- `WORKOS_API_BASE` (optional, defaults to https://api.workos.com)
+
+### RBAC / WorkOS
+
+Permissions are derived from WorkOS organization memberships and their role slugs (`notes_reader`, `notes_admin`). The server uses `WORKOS_API_KEY` to call WorkOS User Management `list_organization_memberships(user_id=...)`, maps roles via the internal `ROLE_PERMISSIONS`, and enforces `notes:read`/`notes:write` in tools. AuthKit MCP tokens currently do not carry permissions, so hydration from WorkOS is required.
 4. Database initialization:
    - Tables are created automatically on startup (`init_db()` runs during load).
 
@@ -106,4 +112,3 @@ asyncio.run(main())
 - Missing `FASTMCP_SERVER_AUTH` → auth not active; ensure environment variable is set.
 - Empty database file → ensure the server starts once (tables auto-create).
 - Token missing permissions → expect `Access denied` `ToolError` responses.
-

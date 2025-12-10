@@ -5,3 +5,5 @@ python-dotenv
 pydantic
 typing-extensions
 loguru
+httpx
+workos

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import asyncio
 import sys
+from contextlib import asynccontextmanager
 from typing import List
 
 from fastmcp import FastMCP
@@ -32,6 +32,15 @@ settings = get_settings()
 logger.remove()
 logger.add(sys.stderr, level=settings.log_level)
 
+@asynccontextmanager
+async def lifespan(server: FastMCP):  # type: ignore[override]
+    """Run startup/shutdown tasks for the server."""
+
+    # Initialize DB schema on startup.
+    await init_db()
+    yield
+
+
 # AuthKitProvider handles OAuth metadata and token validation for MCP clients.
 try:
     auth_provider = AuthKitProvider(
@@ -50,11 +59,8 @@ mcp = FastMCP(
     name="Notes MCP Server",
     auth=auth_provider,
     mask_error_details=settings.mask_error_details,
+    lifespan=lifespan,
 )
-
-
-# Ensure the database schema is ready before serving requests.
-asyncio.get_event_loop().run_until_complete(init_db())
 
 
 async def _resolve_local_user(session: SessionContext):
@@ -75,7 +81,7 @@ async def list_notes(session: SessionContext | None = None) -> List[NoteOut]:
     Permission: ``notes:read``
     """
 
-    session = session or get_current_session()
+    session = session or await get_current_session()
     user = await get_user_by_workos_id(session.user_id)
     if user is None:
         return []
@@ -93,7 +99,7 @@ async def get_note(note_id: int, session: SessionContext | None = None) -> NoteO
     Permission: ``notes:read``
     """
 
-    session = session or get_current_session()
+    session = session or await get_current_session()
     user = await get_user_by_workos_id(session.user_id)
     if user is None:
         raise ToolError("Note not found")
@@ -120,7 +126,7 @@ async def create_note(
     Permission: ``notes:write``
     """
 
-    session = session or get_current_session()
+    session = session or await get_current_session()
     if not title.strip():
         raise ToolError("Title cannot be empty")
     if not body.strip():
@@ -142,7 +148,7 @@ async def update_note(
     Permission: ``notes:write``
     """
 
-    session = session or get_current_session()
+    session = session or await get_current_session()
     if not body.strip():
         raise ToolError("Body cannot be empty")
 
@@ -171,7 +177,7 @@ async def delete_note(
     Permission: ``notes:write``
     """
 
-    session = session or get_current_session()
+    session = session or await get_current_session()
     user = await get_user_by_workos_id(session.user_id)
     if user is None:
         raise ToolError("Note not found")

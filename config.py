@@ -22,6 +22,9 @@ class Settings:
     database_url: str
     log_level: str = "INFO"
     mask_error_details: bool = True
+    workos_api_key: str | None = None
+    workos_api_base: str = "https://api.workos.com"
+    workos_client_id: str | None = None
 
 
 def _get_required_env(name: str) -> str:
@@ -47,5 +50,7 @@ def get_settings() -> Settings:
         database_url=_get_required_env("DATABASE_URL"),
         log_level=os.getenv("LOG_LEVEL", "INFO"),
         mask_error_details=os.getenv("MASK_ERROR_DETAILS", "true").lower() in {"1", "true", "yes"},
+        workos_api_key=os.getenv("WORKOS_API_KEY"),
+        workos_api_base=os.getenv("WORKOS_API_BASE", "https://api.workos.com"),
+        workos_client_id=os.getenv("WORKOS_CLIENT_ID"),
     )
-
